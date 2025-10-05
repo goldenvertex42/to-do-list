@@ -15,6 +15,7 @@ const ui = (() => {
     const newTaskForm = document.getElementById('new-task-form');
     const newTaskFormTitle = document.getElementById('new-task-form-title');
     const taskSubmitBtn = document.getElementById('task-submit-btn');
+    const messageInfo = document.getElementById('current-project');
 
     let taskToEdit = null;
     let projectToEdit = null;
@@ -92,52 +93,81 @@ const ui = (() => {
     const renderProjectCard = () => {
         projectContainer.textContent = '';
         const project = projectManager.currentProject;
-        if (!project) return;
 
-        const card = document.createElement('div');
-        card.classList.add('project-card');
-        card.dataset.projectId = project.title;
+        if (project) {
+            const card = document.createElement('div');
+            card.classList.add('project-card');
+            card.dataset.projectId = project.title;
 
-        const title = document.createElement('h2');
-        title.classList.add('card-title');
-        title.textContent = project.title;
-        card.appendChild(title);
-        const titleEditBtn = document.createElement('button');
-        titleEditBtn.classList.add('title-edit-btn');
-        titleEditBtn.textContent = 'Edit';
-        titleEditBtn.addEventListener('click', () => {
-            handleEditProject(project)
-        });
-        card.appendChild(titleEditBtn);
+            const deleteBtn = document.createElement('span');
+            deleteBtn.innerHTML = '&times;';
+            deleteBtn.classList.add('project-delete-btn');
+            deleteBtn.addEventListener('click', () => {
+                if (confirm(`Are you sure you want to delete the project "${project.title}"?`)) {
+                    projectManager.removeProject(project.title);
+                    renderProjectSelect();
+                    renderProjectCard();
+                }
+            });
+            card.appendChild(deleteBtn);
 
-        const taskList = document.createElement('div');
-        taskList.classList.add('task-list');
+            const headerBox = document.createElement('div');
+            headerBox.classList.add('header-box');
+            const title = document.createElement('h2');
+            title.classList.add('card-title');
+            title.textContent = project.title;
+            headerBox.appendChild(title);
+            const titleEditBtn = document.createElement('button');
+            titleEditBtn.classList.add('title-edit-btn');
+            titleEditBtn.textContent = 'Edit';
+            titleEditBtn.addEventListener('click', () => {
+                handleEditProject(project)
+            });
+            headerBox.appendChild(titleEditBtn);
+            card.appendChild(headerBox);
 
-        const fragment = document.createDocumentFragment();
-        project.tasks.forEach(task => {
-            const taskElement = createTaskElement(task, project);
-            fragment.appendChild(taskElement);
-        });
+            const taskList = document.createElement('div');
+            taskList.classList.add('task-list');
+
+            const fragment = document.createDocumentFragment();
+            project.tasks.forEach(task => {
+                const taskElement = createTaskElement(task, project);
+                fragment.appendChild(taskElement);
+            });
         
-        taskList.appendChild(fragment);
-        card.appendChild(taskList);
-        projectContainer.appendChild(card);
+            taskList.appendChild(fragment);
+            card.appendChild(taskList);
+            projectContainer.appendChild(card);
+            messageInfo.textContent = 'Current Project:';
+        } else {
+            messageInfo.textContent = 'No projects available. Create a new project to get started!';
+        }   
     }
 
     const renderProjectSelect = () => {
         projectSelect.textContent = '';
-        projectManager.projects.forEach(project => {
+        if (projectManager.projects.length > 0) {
+            projectManager.projects.forEach(project => {
             const option = document.createElement('option');
             option.value = project.title;
             option.textContent = project.title;
             projectSelect.appendChild(option);
-        })
-
+        });
         projectSelect.value = projectManager.currentProject.title;
+        projectSelect.disabled = false;
+        } else {
+            const option = document.createElement('option');
+            option.textContent = 'No projects available';
+            option.disabled = true;
+            option.selected = true;
+            projectSelect.appendChild(option);
+            projectSelect.disabled = true;
+        }
+
     }
 
     const handleNewProject = () => {
-        newProjectForm.textContent = 'Create New Project';
+        newProjectFormTitle.textContent = 'Create New Project';
         newProjectForm.reset();
         projectToEdit = null;
         newProjectDialog.showModal();
@@ -165,7 +195,7 @@ const ui = (() => {
         // Populate the form with the task's existing data
         newTaskForm.querySelector('#task-title').value = task.title;
         newTaskForm.querySelector('#task-description').value = task.description;
-        newTaskForm.querySelector('#task-dueDate').value = task.dueDate;
+        newTaskForm.querySelector('#task-due-date').value = task.dueDate;
         newTaskForm.querySelector('#task-priority').value = task.priority;
         newTaskDialog.showModal();
     }
