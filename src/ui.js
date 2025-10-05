@@ -10,10 +10,18 @@ const ui = (() => {
     const newProjectDialog = document.getElementById('new-project-dialog');
     const newTaskDialog = document.getElementById('new-task-dialog');
     const newProjectForm = document.getElementById('new-project-form');
+    const newProjectFormTitle = document.getElementById('new-project-form-title');
+    const projectSubmitBtn = document.getElementById('project-submit-btn');
     const newTaskForm = document.getElementById('new-task-form');
+    const newTaskFormTitle = document.getElementById('new-task-form-title');
+    const taskSubmitBtn = document.getElementById('task-submit-btn');
+
+    let taskToEdit = null;
+    let projectToEdit = null;
     
     const createTaskElement = (task, project) => {
         const taskItem = document.createElement('div');
+        taskItem.classList.add('task-container')
         if (task.isComplete) {
             taskItem.classList.add('completed');
         }
@@ -33,7 +41,14 @@ const ui = (() => {
         taskDescription.classList.add('task-description', 'hidden');
         const descriptionPara = document.createElement('p');
         descriptionPara.textContent = task.description;
+        const editBtn = document.createElement('button');
+        editBtn.classList.add('edit-btn');
+        editBtn.textContent = 'Edit Task';
+        editBtn.addEventListener('click', () => {
+            handleEditTask(task)
+        });
         taskDescription.appendChild(descriptionPara);
+        taskDescription.appendChild(editBtn);
 
         const taskActions = document.createElement('div');
         taskActions.classList.add('task-actions');
@@ -54,10 +69,13 @@ const ui = (() => {
             renderProjectCard();
         });
 
-        const dueDate = document.createElement('p');
+        const dueDate = document.createElement('span');
+        dueDate.classList.add('due-date');
+        dueDate.textContent = 'Due: ' + task.dueDate;
 
         taskActions.appendChild(completeBtn);
         taskActions.appendChild(deleteBtn);
+        taskActions.appendChild(dueDate);
         taskItem.appendChild(taskTitle);
         taskItem.appendChild(toggleArrow);
         taskItem.appendChild(taskDescription);
@@ -84,6 +102,13 @@ const ui = (() => {
         title.classList.add('card-title');
         title.textContent = project.title;
         card.appendChild(title);
+        const titleEditBtn = document.createElement('button');
+        titleEditBtn.classList.add('title-edit-btn');
+        titleEditBtn.textContent = 'Edit';
+        titleEditBtn.addEventListener('click', () => {
+            handleEditProject(project)
+        });
+        card.appendChild(titleEditBtn);
 
         const taskList = document.createElement('div');
         taskList.classList.add('task-list');
@@ -112,10 +137,36 @@ const ui = (() => {
     }
 
     const handleNewProject = () => {
+        newProjectForm.textContent = 'Create New Project';
+        newProjectForm.reset();
+        projectToEdit = null;
+        newProjectDialog.showModal();
+    }
+
+    const handleEditProject = (project) => {
+        newProjectFormTitle.textContent = "Edit Project Title";
+        projectSubmitBtn.textContent = "Edit";
+        projectToEdit = project;
+        newProjectForm.querySelector('#project-title').value = projectManager.currentProject.title;
         newProjectDialog.showModal();
     }
 
     const handleNewTask = () => {
+        newTaskFormTitle.textContent = "Create New Task";
+        newTaskForm.reset();
+        taskToEdit = null;
+        newTaskDialog.showModal();
+    }
+
+    const handleEditTask = (task) => {
+        newTaskFormTitle.textContent = "Edit Task";
+        taskSubmitBtn.textContent = "Edit";
+        taskToEdit = task;
+        // Populate the form with the task's existing data
+        newTaskForm.querySelector('#task-title').value = task.title;
+        newTaskForm.querySelector('#task-description').value = task.description;
+        newTaskForm.querySelector('#task-dueDate').value = task.dueDate;
+        newTaskForm.querySelector('#task-priority').value = task.priority;
         newTaskDialog.showModal();
     }
 
@@ -129,15 +180,20 @@ const ui = (() => {
     
     newProjectForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const projectTitle = newProjectForm.querySelector('#project-title').value;
-        if (projectTitle) {
-            projectManager.addProject(projectTitle);
-            renderProjectSelect();
-            projectManager.setCurrentProject(projectTitle);
-            renderProjectCard();
+        const newProjectTitle = newProjectForm.querySelector('#project-title').value;
+        if (projectToEdit) {
+            projectToEdit.title = newProjectTitle;
+        } else if (newProjectTitle) {
+            projectManager.addProject(newProjectTitle);
         }
+
+        renderProjectSelect();
+        projectManager.setCurrentProject(newProjectTitle);
+        renderProjectCard();
+
         newProjectDialog.close();
         newProjectForm.reset();
+        projectToEdit = null;
     });
 
     newTaskForm.addEventListener('submit', (e) => {
@@ -147,23 +203,32 @@ const ui = (() => {
         const taskDueDate = newTaskForm.querySelector('#task-due-date').value;
         const taskPriority = newTaskForm.querySelector('#task-priority').value;
 
-        if (taskTitle) {
+        if (taskToEdit) {
+            taskToEdit.title = taskTitle;
+            taskToEdit.description = taskDescription;
+            taskToEdit.dueDate = taskDueDate;
+            taskToEdit.priority = taskPriority;
+        } else if (taskTitle) {
             projectManager.addTaskToCurrentProject(taskTitle, taskDescription, taskDueDate, taskPriority);
-            renderProjectCard();
         }
+
+        renderProjectCard();
         newTaskDialog.close();
         newTaskForm.reset();
+        taskToEdit = null;
     });
 
     
     newProjectDialog.querySelector('.cancel-btn').addEventListener('click', () => {
         newProjectDialog.close();
         newProjectForm.reset();
+        projectToEdit = null;
     });
 
     newTaskDialog.querySelector('.cancel-btn').addEventListener('click', () => {
         newTaskDialog.close();
         newTaskForm.reset();
+        taskToEdit = null;
     });
 
     document.addEventListener('DOMContentLoaded', () => {
