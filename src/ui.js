@@ -16,6 +16,7 @@ const ui = (() => {
     const newTaskFormTitle = document.getElementById('new-task-form-title');
     const taskSubmitBtn = document.getElementById('task-submit-btn');
     const messageInfo = document.getElementById('current-project');
+    const viewAllProjectsBtn = document.getElementById('view-projects');
 
     let taskToEdit = null;
     let projectToEdit = null;
@@ -42,6 +43,17 @@ const ui = (() => {
         taskDescription.classList.add('task-description', 'hidden');
         const descriptionPara = document.createElement('p');
         descriptionPara.textContent = task.description;
+        const priority = document.createElement('p');
+        priority.textContent = 'Priority: ' + task.priority.toUpperCase();
+        
+        if (task.priority.toLowerCase() === 'low') {
+            priority.style.color = "green";
+        } else if (task.priority.toLowerCase() === 'medium') {
+            priority.style.color = "yellow";
+        } else if (task.priority.toLowerCase() === 'high') {
+            priority.style.color = "red";
+        }
+
         const editBtn = document.createElement('button');
         editBtn.classList.add('edit-btn');
         editBtn.textContent = 'Edit Task';
@@ -49,6 +61,7 @@ const ui = (() => {
             handleEditTask(task)
         });
         taskDescription.appendChild(descriptionPara);
+        taskDescription.appendChild(priority);
         taskDescription.appendChild(editBtn);
 
         const taskActions = document.createElement('div');
@@ -166,6 +179,52 @@ const ui = (() => {
 
     }
 
+    const renderAllProjects = () => {
+        projectContainer.textContent = '';
+        const project = projectManager.currentProject;
+        const projects = projectManager.getAllProjects();
+        
+        if (project) {
+            projects.forEach(project => {
+            const card = document.createElement('div');
+            card.classList.add('project-card');
+            card.dataset.projectId = project.title;
+
+            const deleteBtn = document.createElement('span');
+            deleteBtn.innerHTML = '&times;';
+            deleteBtn.classList.add('project-delete-btn');
+            deleteBtn.addEventListener('click', () => {
+                if (confirm(`Are you sure you want to delete the project "${project.title}"?`)) {
+                    projectManager.removeProject(project.title);
+                    renderProjectSelect();
+                    renderProjectCard();
+                }
+            });
+            card.appendChild(deleteBtn);
+
+            const headerBox = document.createElement('div');
+            headerBox.classList.add('header-box');
+            const title = document.createElement('h2');
+            title.classList.add('card-title');
+            title.textContent = project.title;
+            headerBox.appendChild(title);
+            const titleEditBtn = document.createElement('button');
+            titleEditBtn.classList.add('title-edit-btn');
+            titleEditBtn.textContent = 'Edit';
+            titleEditBtn.addEventListener('click', () => {
+                handleEditProject(project)
+            });
+            headerBox.appendChild(titleEditBtn);
+            card.appendChild(headerBox);
+            projectContainer.appendChild(card);
+            });
+            messageInfo.textContent = 'Current Project:';
+        } else {
+            messageInfo.textContent = 'No projects available. Create a new project to get started!';
+        }   
+        
+    }
+
     const handleNewProject = () => {
         newProjectFormTitle.textContent = 'Create New Project';
         newProjectForm.reset();
@@ -260,6 +319,10 @@ const ui = (() => {
         newTaskForm.reset();
         taskToEdit = null;
     });
+
+    viewAllProjectsBtn.addEventListener('click', () => {
+        renderAllProjects();
+    })
 
     document.addEventListener('DOMContentLoaded', () => {
         renderProjectSelect();
