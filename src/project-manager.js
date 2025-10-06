@@ -34,6 +34,10 @@ class ProjectManager {
         return this.projects.find(project => project.title === projectTitle);
     }
 
+    getAllProjects () {
+        return this.projects;
+    }
+
     setCurrentProject(projectTitle) {
         const project = this.getProject(projectTitle);
         if (project) {
