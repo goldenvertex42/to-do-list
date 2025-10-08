@@ -356,6 +356,12 @@ body {
   padding: 20px;
 }
 
+button,
+select,
+.project-card {
+    cursor: pointer;
+}
+
 header {
     display: flex;
     justify-content: space-between;
@@ -377,8 +383,11 @@ h1, h2, h3 {
 
 #project-container {
     display: flex;
+    flex-direction: column;
+    gap: 5px;
     justify-content: center;
     align-items: center;
+    gap: 10px;
 }
 
 .controls {
@@ -386,6 +395,7 @@ h1, h2, h3 {
     gap: 10px;
 }
 
+.solo-project-card,
 .project-card {
     position: relative;
     display: flex;
@@ -399,7 +409,7 @@ h1, h2, h3 {
     max-width: 60ch;
 }
 
-.project-card .project-delete-btn {
+.project-delete-btn {
     position: absolute;
     top: 5px;
     left: 5px;
@@ -415,7 +425,7 @@ h1, h2, h3 {
     padding: 0;
 }
 
-.project-card .project-delete-btn:hover {
+.project-delete-btn:hover {
   color: darkred;
   transform: scale(1.1);
 }
@@ -426,7 +436,8 @@ h1, h2, h3 {
     gap: 5px;
 }
 
-.project-card h2 {
+.project-card h2,
+.solo-project-card h2 {
     margin-top: 0;
     text-align: center;
 }
@@ -496,7 +507,7 @@ dialog h2 {
 dialog form {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 10px;
 }
 
 .dialog-buttons {
