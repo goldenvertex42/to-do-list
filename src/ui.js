@@ -1,5 +1,6 @@
 import { projectManager } from "./project-manager.js";
-import Task from "./task"
+import { format, parseISO } from "date-fns";
+import Task from "./task";
 
 const ui = (() => {
     const projectContainer = document.getElementById('project-container');
@@ -49,7 +50,7 @@ const ui = (() => {
         if (task.priority.toLowerCase() === 'low') {
             priority.style.color = "green";
         } else if (task.priority.toLowerCase() === 'medium') {
-            priority.style.color = "yellow";
+            priority.style.color = "orange";
         } else if (task.priority.toLowerCase() === 'high') {
             priority.style.color = "red";
         }
@@ -71,7 +72,7 @@ const ui = (() => {
         completeBtn.classList.add('complete-btn');
         completeBtn.textContent = task.isComplete ? 'Uncomplete' : 'Complete';
         completeBtn.addEventListener('click', () => {
-            task.toggleComplete();
+            task.isComplete = !task.isComplete;
             renderProjectCard();
         });
 
@@ -85,7 +86,8 @@ const ui = (() => {
 
         const dueDate = document.createElement('span');
         dueDate.classList.add('due-date');
-        dueDate.textContent = 'Due: ' + task.dueDate;
+        dueDate.textContent = 'Due: ' + format(parseISO(task.dueDate), 'MM/dd/yyyy');
+        console.log(task.dueDate);
 
         taskActions.appendChild(completeBtn);
         taskActions.appendChild(deleteBtn);
@@ -105,11 +107,11 @@ const ui = (() => {
     
     const renderProjectCard = () => {
         projectContainer.textContent = '';
-        const project = projectManager.currentProject;
+        const project = projectManager.getCurrentProject();
 
         if (project) {
             const card = document.createElement('div');
-            card.classList.add('project-card');
+            card.classList.add('solo-project-card');
             card.dataset.projectId = project.title;
 
             const deleteBtn = document.createElement('span');
@@ -159,15 +161,19 @@ const ui = (() => {
 
     const renderProjectSelect = () => {
         projectSelect.textContent = '';
-        if (projectManager.projects.length > 0) {
-            projectManager.projects.forEach(project => {
+        const allProjects = projectManager.getAllProjects();
+
+        if (allProjects.length > 0) {
+            allProjects.forEach(project => {
             const option = document.createElement('option');
             option.value = project.title;
             option.textContent = project.title;
             projectSelect.appendChild(option);
         });
-        projectSelect.value = projectManager.currentProject.title;
+
+        projectSelect.value = projectManager.getCurrentProject().title;
         projectSelect.disabled = false;
+        
         } else {
             const option = document.createElement('option');
             option.textContent = 'No projects available';
@@ -181,14 +187,14 @@ const ui = (() => {
 
     const renderAllProjects = () => {
         projectContainer.textContent = '';
-        const project = projectManager.currentProject;
+        const project = projectManager.getCurrentProject();
         const projects = projectManager.getAllProjects();
         
         if (project) {
             projects.forEach(project => {
             const card = document.createElement('div');
-            card.classList.add('project-card');
             card.dataset.projectId = project.title;
+            card.classList.add('project-card');
 
             const deleteBtn = document.createElement('span');
             deleteBtn.innerHTML = '&times;';
@@ -218,7 +224,16 @@ const ui = (() => {
             card.appendChild(headerBox);
             projectContainer.appendChild(card);
             });
-            messageInfo.textContent = 'Current Project:';
+            messageInfo.textContent = 'All Projects:';
+            projectContainer.addEventListener('click', (e) => {
+                const clickedCard = e.target.closest(`.project-card`);
+                if (clickedCard) {
+                    console.log(clickedCard.dataset.projectId)
+                    projectManager.setCurrentProject(clickedCard.dataset.projectId);
+                    renderProjectSelect();
+                    renderProjectCard();
+                }
+            })
         } else {
             messageInfo.textContent = 'No projects available. Create a new project to get started!';
         }   
@@ -236,7 +251,7 @@ const ui = (() => {
         newProjectFormTitle.textContent = "Edit Project Title";
         projectSubmitBtn.textContent = "Edit";
         projectToEdit = project;
-        newProjectForm.querySelector('#project-title').value = projectManager.currentProject.title;
+        newProjectForm.querySelector('#project-title').value = projectManager.getCurrentProject().title;
         newProjectDialog.showModal();
     }
 
@@ -276,8 +291,8 @@ const ui = (() => {
             projectManager.addProject(newProjectTitle);
         }
 
-        renderProjectSelect();
         projectManager.setCurrentProject(newProjectTitle);
+        renderProjectSelect();
         renderProjectCard();
 
         newProjectDialog.close();
