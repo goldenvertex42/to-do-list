@@ -1,31 +1,29 @@
- const path = require('path');
- const HtmlWebpackPlugin = require('html-webpack-plugin');
+ import { resolve } from 'path';
+ import HtmlWebpackPlugin from 'html-webpack-plugin';
 
- module.exports = {
-   entry: {
-     app: './src/index.js',
-   },
-   plugins: [
-     new HtmlWebpackPlugin({
-       title: 'Production',
-       template: "./src/template.html",
-     }),
-   ],
-   module: {
-    rules: [
-      {
-        test: /\.css$/i,
-        use: ["style-loader", "css-loader"],
-      },
-      {
-        test: /\.(png|svg|jpg|jpeg|gif)$/i,
-        type: "asset/resource",
-      }
-    ],
-  },
-   output: {
-     filename: '[name].bundle.js',
-     path: path.resolve(__dirname, 'dist'),
-     clean: true,
-   },
- };
+ export const entry = {
+  app: './src/index.js',
+};
+export const plugins = [
+  new HtmlWebpackPlugin({
+    title: 'Production',
+    template: "./src/template.html",
+  }),
+];
+export const module = {
+  rules: [
+    {
+      test: /\.css$/i,
+      use: ["style-loader", "css-loader"],
+    },
+    {
+      test: /\.(png|svg|jpg|jpeg|gif)$/i,
+      type: "asset/resource",
+    }
+  ],
+};
+export const output = {
+  filename: '[name].bundle.js',
+  path: resolve(__dirname, 'dist'),
+  clean: true,
+};
